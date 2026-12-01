@@ -1,0 +1,1734 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استكشاف (٦-٢): تمثيل الأعداد الكسرية والكسور غير الفعلية بالنماذج</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    /* =========================================================================
+       متغيرات التصميم والسمات البصرية للدرس
+       ========================================================================= */
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --sky: #0284c7;
+      --sky-dark: #0369a1;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --yellow-fill: #facc15;
+      --blue-fill: #38bdf8;
+      --bg-gradient: linear-gradient(135deg, #f0fdfa 0%, #fffbeb 52%, #f0f9ff 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --shadow-lg: 0 14px 32px -6px rgba(15, 118, 110, 0.14);
+      --radius-xl: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       الهيدر العلوي التفاعلي
+       ========================================================================= */
+    .hero-header {
+      background: linear-gradient(125deg, #0f766e 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 24px 16px 32px;
+      border-bottom-left-radius: 34px;
+      border-bottom-right-radius: 34px;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.25);
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .hero-lesson-tag {
+      font-size: 0.92rem;
+      font-weight: 800;
+      opacity: 0.94;
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      margin: 6px 0;
+      font-size: clamp(1.25rem, 3.2vw, 1.85rem);
+      font-weight: 900;
+      line-height: 1.45;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .hero-subtitle {
+      margin: 8px auto 0;
+      font-size: clamp(0.92rem, 2vw, 1.05rem);
+      font-weight: 700;
+      opacity: 0.96;
+      max-width: 700px;
+      background: rgba(15, 23, 42, 0.16);
+      padding: 8px 18px;
+      border-radius: 16px;
+    }
+
+    /* =========================================================================
+       شريط التنقل الثابت وأزرار التحكم بالصوت والنقاط
+       ========================================================================= */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 10px 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex: 1 1 auto;
+    }
+
+    .nav-btn {
+      border: 2px solid transparent;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 9px 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.3);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sound-btn {
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .sound-btn.muted {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .score-pill {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-weight: 900;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.32);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* =========================================================================
+       الحاوية الرئيسية والأقسام التفاعلية
+       ========================================================================= */
+    .container {
+      max-width: 900px;
+      margin: 20px auto 64px;
+      padding: 0 14px;
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+      animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      position: relative;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px dashed #e2e8f0;
+      padding-bottom: 14px;
+    }
+
+    .badge-title {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      font-weight: 900;
+      padding: 5px 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.24);
+    }
+
+    .badge-blue {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.24);
+    }
+
+    .badge-gold {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.24);
+    }
+
+    /* =========================================================================
+       تنسيق الكسور والأعداد الكسرية
+       ========================================================================= */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-weight: 900;
+      line-height: 1.12;
+    }
+
+    .frac .num {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 6px 2px;
+    }
+
+    .frac .den {
+      padding: 2px 6px 0;
+    }
+
+    .mixed-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      vertical-align: middle;
+      font-weight: 900;
+      direction: ltr;
+    }
+
+    .mixed-num .whole {
+      font-size: 1.25em;
+    }
+
+    /* =========================================================================
+       بطاقات المفردات
+       ========================================================================= */
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .vocab-box {
+      background: linear-gradient(145deg, #fefce8, #fef08a);
+      border: 2px solid #facc15;
+      border-radius: 18px;
+      padding: 18px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .vocab-box:hover {
+      transform: translateY(-4px);
+    }
+
+    .vocab-box h4 {
+      margin: 0 0 8px;
+      color: #854d0e;
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+
+    /* =========================================================================
+       مسرح النماذج البصرية وحركة التقسيم (السكين الليزري)
+       ========================================================================= */
+    .model-stage {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px 14px;
+      margin: 14px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 128px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rects-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      direction: ltr;
+    }
+
+    .fraction-rect {
+      display: flex;
+      width: clamp(115px, 22vw, 155px);
+      height: 52px;
+      border: 3px solid #0f172a;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      animation: popSpring 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popSpring {
+      0% {
+        transform: scale(0.75);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .fraction-part {
+      flex: 1;
+      height: 100%;
+      border-right: 2px solid #0f172a;
+      background: #ffffff;
+      transition: background-color 0.25s ease, transform 0.15s ease;
+      cursor: pointer;
+      min-width: 12px;
+    }
+
+    .fraction-part:last-child {
+      border-right: none;
+    }
+
+    .fraction-part:hover {
+      filter: brightness(0.95);
+    }
+
+    .fraction-part.filled-yellow {
+      background: var(--yellow-fill);
+      animation: shadeBounce 0.28s ease;
+    }
+
+    .fraction-part.filled-blue {
+      background: var(--blue-fill);
+    }
+
+    @keyframes shadeBounce {
+      0% { transform: scale(0.86); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .slice-laser {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, transparent, #ef4444, #facc15, #ef4444, transparent);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);
+      pointer-events: none;
+      animation: sliceSweep 0.75s ease-in-out forwards;
+      z-index: 10;
+    }
+
+    @keyframes sliceSweep {
+      0% { left: 95%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { left: 5%; opacity: 0; }
+    }
+
+    /* =========================================================================
+       الأزرار والخطوات والتمارين
+       ========================================================================= */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #ffffff;
+      border: none;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 10px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 14px rgba(15, 118, 110, 0.26);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .btn-action:active {
+      transform: scale(0.96);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 5px 14px rgba(245, 158, 11, 0.28);
+    }
+
+    .mini-btn {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 7px 13px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      background: #e2e8f0;
+      transform: translateY(-1px);
+    }
+
+    .step-card {
+      background: #ffffff;
+      border-right: 5px solid #94a3b8;
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      opacity: 0.45;
+      transform: translateX(8px);
+      transition: all 0.35s ease;
+      font-weight: 700;
+      line-height: 1.75;
+    }
+
+    .step-card.active-step {
+      opacity: 1;
+      transform: translateX(0);
+      background: #f0f9ff;
+      border-right-color: var(--sky);
+    }
+
+    .step-card.current-step {
+      background: #fefce8;
+      border-right-color: var(--gold);
+    }
+
+    .question-box {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .question-box.solved {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .q-num-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #ffffff;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.28);
+    }
+
+    .answer-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .frac-input-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .frac-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .frac-line {
+      width: 58px;
+      height: 3px;
+      background: var(--text-main);
+      border-radius: 2px;
+    }
+
+    .math-input {
+      width: 56px;
+      height: 44px;
+      text-align: center;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border: 2px solid #94a3b8;
+      border-radius: 11px;
+      outline: none;
+      background: #ffffff;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .math-input:focus {
+      border-color: var(--sky);
+      transform: scale(1.04);
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-weight: 800;
+      text-align: center;
+      font-size: 0.98rem;
+      min-height: 24px;
+    }
+
+    .feedback-success {
+      color: #15803d;
+    }
+
+    .feedback-error {
+      color: #b91c1c;
+    }
+
+    /* =========================================================================
+       قسم فكّر واكتب وشهادة الإنجاز التفاعلية
+       ========================================================================= */
+    .think-card {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 2px solid #93c5fd;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .write-card {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 2px solid #fcd34d;
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .reveal-box {
+      display: none;
+      margin-top: 14px;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 16px;
+      border-right: 5px solid var(--success);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .reveal-box.shown {
+      display: block;
+      animation: fadeSlideUp 0.35s ease;
+    }
+
+    .certificate-banner {
+      display: none;
+      background: linear-gradient(135deg, #fef9c3 0%, #dcfce7 100%);
+      border: 3px solid #eab308;
+      border-radius: 24px;
+      padding: 24px 18px;
+      margin-top: 24px;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(234, 179, 8, 0.24);
+    }
+
+    .certificate-banner.unlocked {
+      display: block;
+      animation: popSpring 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .student-name-input {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      width: min(100%, 280px);
+      text-align: center;
+    }
+
+    .school-footer {
+      text-align: center;
+      padding: 20px 16px;
+      margin-top: 28px;
+      background: linear-gradient(125deg, #0f766e 0%, #0284c7 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      box-shadow: 0 -6px 20px rgba(15, 118, 110, 0.14);
+    }
+
+    @media print {
+      .sticky-nav, .controls-bar, .mini-btn, .btn-action, .sound-btn, .school-footer {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر العلوي المتضمن اسم المعلم والمدرسة -->
+  <header class="hero-header">
+    <div class="hero-badge">🏫 مدارس دار الصفوة الأهلية • إعداد المعلم: أ. مصطفى محمد</div>
+    <div class="hero-lesson-tag">نَشَاطٌ للدرس (٦ - ٢) • استِكْشافٌ</div>
+    <h1 class="hero-title">تَمْثِيلُ الأَعْدَادِ الكَسْرِيَّةِ وَالكُسُورِ غَيْرِ الفِعْلِيَّةِ بِالنَّمَاذِجِ</h1>
+    <p class="hero-subtitle">فكرة الدرس: أَستعمِلُ النَّماذِجَ لتمثيلِ الأعدادِ الكسريَّةِ والكُسورِ غيرِ الفعليَّةِ.</p>
+  </header>
+
+  <!-- شريط التنقل مع زر كتم الصوت وعداد النقاط -->
+  <nav class="sticky-nav" aria-label="أقسام الدرس">
+    <div class="nav-tabs">
+      <button type="button" class="nav-btn active" data-tab="intro" onclick="app.switchTab('intro', this)">١. المفردات والتمهيد</button>
+      <button type="button" class="nav-btn" data-tab="act1" onclick="app.switchTab('act1', this)">٢. نشاط (١)</button>
+      <button type="button" class="nav-btn" data-tab="act2" onclick="app.switchTab('act2', this)">٣. نشاط (٢)</button>
+      <button type="button" class="nav-btn" data-tab="practice" onclick="app.switchTab('practice', this)">٤. تَأَكَّدْ (تفاعلي)</button>
+      <button type="button" class="nav-btn" data-tab="think" onclick="app.switchTab('think', this)">٥. فَكِّرْ وَاكْتُبْ</button>
+    </div>
+    <div class="nav-controls">
+      <button type="button" class="sound-btn" id="soundToggleBtn" onclick="app.toggleMute()" title="تشغيل أو كتم الصوت">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">الصوت مفعل</span>
+      </button>
+      <div class="score-pill" id="scorePill" aria-live="polite">
+        <span>⭐ النقاط:</span>
+        <span id="scoreDisplay">0</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- =====================================================================
+         القسم الأول: المفردات والتمهيد
+         ===================================================================== -->
+    <section id="tab-intro" class="section-panel active">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-title badge-blue">المُفْرَدَاتُ وَالمَفَاهِيمُ الأَسَاسِيَّةُ</span>
+        </div>
+
+        <p style="font-size: 1.05rem; font-weight: 800; margin-top: 0;">يُمْكِنُ استعمالُ المُستطيلاتِ لتمثيلِ الأعدادِ الصحيحةِ:</p>
+        <div class="model-stage">
+          <div style="display: flex; gap: 36px; flex-wrap: wrap; justify-content: center; align-items: flex-end;">
+            <div style="text-align: center;">
+              <div style="font-weight: 900; margin-bottom: 6px; font-size: 1.2rem;">١</div>
+              <div class="fraction-rect">
+                <div class="fraction-part filled-blue"></div>
+              </div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-weight: 900; margin-bottom: 6px; font-size: 1.2rem;">٢</div>
+              <div class="rects-row">
+                <div class="fraction-rect">
+                  <div class="fraction-part filled-blue"></div>
+                </div>
+                <div class="fraction-rect">
+                  <div class="fraction-part filled-blue"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size: 1.05rem; font-weight: 800;">ويمكنُ تقسيمُ المستطيلاتِ إلى أجزاءٍ مُتساويةٍ لتمثيلِ الكُسورِ:</p>
+        <div class="model-stage">
+          <div style="display: flex; gap: 34px; flex-wrap: wrap; justify-content: center; align-items: flex-start;">
+            <div style="text-align: center;">
+              <div class="frac" style="margin-bottom: 6px;"><span class="num">١</span><span class="den">٢</span></div>
+              <div class="fraction-rect">
+                <div class="fraction-part"></div>
+                <div class="fraction-part filled-blue"></div>
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-muted); font-weight: 700; margin-top: 8px;">
+                اقسِم المستطيلَ<br />إلى جُزأينِ مُتساويينِ
+              </p>
+            </div>
+
+            <div style="text-align: center;">
+              <div style="display: flex; justify-content: space-around; margin-bottom: 6px;">
+                <div class="frac"><span class="num">٢</span><span class="den">٣</span></div>
+                <div class="frac"><span class="num">١</span><span class="den">٣</span></div>
+              </div>
+              <div class="rects-row">
+                <div class="fraction-rect">
+                  <div class="fraction-part"></div>
+                  <div class="fraction-part filled-blue"></div>
+                  <div class="fraction-part filled-blue"></div>
+                </div>
+                <div class="fraction-rect">
+                  <div class="fraction-part"></div>
+                  <div class="fraction-part"></div>
+                  <div class="fraction-part filled-blue"></div>
+                </div>
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-muted); font-weight: 700; margin-top: 8px;">
+                قَسِّمْ كُلَّ مُستطيلٍ<br />إلى ٣ أجزاءٍ مُتساويةٍ.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="vocab-grid">
+          <div class="vocab-box">
+            <h4>العَدَدُ الكَسْرِيُّ:</h4>
+            <p style="margin: 0; font-weight: 700; line-height: 1.75;">
+              يَتَكَوَّنُ <strong>العَدَدُ الكَسْرِيُّ</strong> من عددٍ وَكَسْرٍ، وَهو عددٌ قيمتُهُ أكبرُ من الواحدِ.
+            </p>
+          </div>
+          <div class="vocab-box" style="background: linear-gradient(145deg, #f0fdfa, #ccfbf1); border-color: #5eead4;">
+            <h4 style="color: #0f766e;">الكَسْرُ غَيْرُ الفِعْلِيِّ:</h4>
+            <p style="margin: 0; font-weight: 700; line-height: 1.75;">
+              <strong>الكسرُ غيرُ الفعليِّ:</strong> كَسْرٌ بسطُهُ أكبرُ من مقامِهِ أو يساويهِ.
+            </p>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 22px;">
+          <button type="button" class="btn-action" onclick="app.switchTab('act1')">
+            انتقل إلى نشاط (١) التفاعلي ⬅️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         القسم الثاني: نشاط (١) - صفحة ١٨٦
+         ===================================================================== -->
+    <section id="tab-act1" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-title badge-blue">نَشَاطٌ</span>
+          <span class="q-num-circle">١</span>
+          <span style="font-weight: 800; font-size: 1.05rem;">
+            استَعمِلْ نموذجًا لِتمثيلِ
+            <span class="mixed-num"><span class="whole">٢</span><span class="frac"><span class="num">١</span><span class="den">٣</span></span></span>،
+            كم ثُلثًا في هَذا العددِ؟
+          </span>
+        </div>
+
+        <div id="act1-steps">
+          <div class="step-card active-step current-step" id="a1-s1">
+            <strong>الخُطْوةُ ١ :</strong> ارْسُمْ مُستطيلينِ وَظَلِّلْهُما لتمثيلِ العددِ ٢
+          </div>
+          <div class="step-card" id="a1-s2">
+            <strong>الخُطْوةُ ٢ :</strong> ارْسُمْ مُستطيلًا آخرَ، وَظَلِّلْ ثُلثَهُ لِتمثيلِ الكسرِ
+            <span class="frac"><span class="num">١</span><span class="den">٣</span></span>
+          </div>
+          <div class="step-card" id="a1-s3">
+            <strong>الخُطْوةُ ٣ :</strong> قَسِّمْ كلَّ مستطيلٍ إلى أثلاثٍ.<br />
+            <span style="color: #0f766e; font-weight: 900; font-size: 1.12rem;">
+              هناك ٧ أثلاثٍ، لذلك
+              <span class="mixed-num"><span class="whole">٢</span><span class="frac"><span class="num">١</span><span class="den">٣</span></span></span> =
+              <span class="frac"><span class="num">٧</span><span class="den">٣</span></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="model-stage" id="act1-stage"></div>
+
+        <div class="controls-bar">
+          <button type="button" class="btn-action" onclick="app.setAct1Step(1)">الخطوة ١</button>
+          <button type="button" class="btn-action" onclick="app.setAct1Step(2)">الخطوة ٢</button>
+          <button type="button" class="btn-action btn-warning" onclick="app.setAct1Step(3)">✂️ الخطوة ٣ (التقسيم)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         القسم الثالث: نشاط (٢) - صفحة ١٨٧
+         ===================================================================== -->
+    <section id="tab-act2" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-title badge-blue">نَشَاطٌ</span>
+          <span class="q-num-circle">٢</span>
+          <span style="font-weight: 800; font-size: 1.05rem;">
+            استَعمِلْ نموذجًا لِتمثيلِ
+            <span class="frac"><span class="num">٧</span><span class="den">٤</span></span>،
+            ثُمَّ اكتبْهُ على صورةِ عَدَدٍ كَسريٍّ.
+          </span>
+        </div>
+
+        <div id="act2-steps">
+          <div class="step-card active-step current-step" id="a2-s1">
+            <strong>الخُطْوةُ ١ :</strong> بما أن المقامَ ٤، ارْسُمْ مُستطيلاتٍ مُقَسَّمةً إلى ٤ أجزاءٍ متساويةٍ. ارْسُمْ مُستطيلاتٍ كافيةً حتى تَستطيعَ تظليلَ ٧ أجزاءٍ. في هذِهِ الحالةِ تحتاجُ إلى مُستطيلينِ.
+          </div>
+          <div class="step-card" id="a2-s2">
+            <strong>الخُطْوةُ ٢ :</strong> بما أن البَسْطَ ٧، ظَلِّلْ ٧ أجزاءٍ.
+          </div>
+          <div class="step-card" id="a2-s3">
+            <strong>الخُطْوةُ ٣ :</strong> لديكَ الآنَ واحدٌ صحيحٌ وثلاثةُ أرباعٍ.<br />
+            <span style="color: #0f766e; font-weight: 900; font-size: 1.12rem;">
+              إذَنْ
+              <span class="frac"><span class="num">٧</span><span class="den">٤</span></span> =
+              <span class="mixed-num"><span class="whole">١</span><span class="frac"><span class="num">٣</span><span class="den">٤</span></span></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="model-stage" id="act2-stage"></div>
+
+        <div class="controls-bar">
+          <button type="button" class="btn-action" onclick="app.setAct2Step(1)">الخطوة ١</button>
+          <button type="button" class="btn-action btn-warning" onclick="app.setAct2Step(2)">🎨 الخطوة ٢ (التظليل)</button>
+          <button type="button" class="btn-action" onclick="app.setAct2Step(3)">الخطوة ٣ (النتيجة)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         القسم الرابع: تَأَكَّدْ (الأسئلة من ٣ إلى ١٠)
+         ===================================================================== -->
+    <section id="tab-practice" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-title">تَأَكَّدْ</span>
+          <span style="font-weight: 800; color: var(--text-muted);">اضغط على أجزاء النموذج لتظليلها، ثم اكتب الإجابة وتحقق!</span>
+        </div>
+
+        <h3 style="color: #0f766e; margin-top: 0; font-size: 1.08rem;">
+          استَعمِلْ نموذجًا لتمثيلِ كلِّ عددٍ كسريٍّ فيما يأتي، ثُمَّ اكتبْهُ على صورةِ كَسْرٍ غيرِ فعليٍّ:
+        </h3>
+        <div id="group1-questions"></div>
+
+        <hr style="border: 0; border-top: 2px dashed #cbd5e1; margin: 28px 0;" />
+
+        <h3 style="color: #0284c7; font-size: 1.08rem;">
+          استَعمِلْ نموذجًا لتمثيلِ كلِّ كَسْرٍ غيرِ فعليٍّ فيما يأتي، ثُمَّ اكتبْهُ على صورةِ عددٍ كَسْريٍّ:
+        </h3>
+        <div id="group2-questions"></div>
+
+        <!-- شهادة التقدير التفاعلية عند إتمام التمارين -->
+        <div class="certificate-banner" id="certificateBanner">
+          <div style="font-size: 2.2rem;">🏆🎓🌟</div>
+          <div style="font-weight: 900; color: #0f766e; font-size: 1.05rem; margin-top: 4px;">مدارس دار الصفوة الأهلية</div>
+          <h2 style="margin: 8px 0; color: #854d0e; font-weight: 900;">شهادة تقدير وإنجاز</h2>
+          <p style="margin: 0 0 14px; font-weight: 700; color: #1e293b;">
+            مباركٌ يا بطل! أتممتَ جميع تمارين درس (تمثيل الأعداد الكسرية والكسور غير الفعلية بالنماذج) بمجموع <strong id="certScore">80</strong> نقطة.
+          </p>
+          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <input type="text" id="studentNameInput" class="student-name-input" placeholder="اكتب اسم الطالب هنا..." />
+            <button type="button" class="btn-action btn-warning" onclick="app.printCertificate()">🖨️ عرض وطباعة الشهادة</button>
+          </div>
+          <div id="certPrintedName" style="margin-top: 14px; font-weight: 900; font-size: 1.15rem; color: #0f766e;"></div>
+          <div style="margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed #ca8a04; font-weight: 800; color: #713f12; font-size: 0.95rem;">
+            معلم المادة: أ. مصطفى محمد • مدارس دار الصفوة الأهلية
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         القسم الخامس: فَكِّرْ وَاكْتُبْ
+         ===================================================================== -->
+    <section id="tab-think" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-title badge-blue">فَكِّرْ</span>
+        </div>
+        <div class="think-card">
+          <div style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem;">
+            <span class="q-num-circle">١</span>
+            <span>كَيْفَ تعرفُ ما إذا كانَ بالإمكانِ كتابةُ كَسْرٍ على صورةِ عَدَدٍ كَسْرِيٍّ؟</span>
+          </div>
+          <div style="margin-top: 14px;">
+            <button type="button" class="btn-action" onclick="app.toggleReveal('think-ans')">💡 اضغط لعرض التوضيح والإجابة</button>
+          </div>
+          <div id="think-ans" class="reveal-box">
+            <p style="margin: 0; font-weight: 700; line-height: 1.8;">
+              يمكن كتابة الكسر على صورة عدد كسري إذا كان <strong>بسطُهُ أكبرَ من مقامِهِ</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top: 24px;">
+          <span class="badge-title badge-gold">اكتُبْ</span>
+        </div>
+        <div class="write-card">
+          <div style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem;">
+            <span class="q-num-circle">١١</span>
+            <span>
+              ما وجهُ الشَّبهِ بَينَ
+              <span class="frac"><span class="num">٢</span><span class="den">٢</span></span> ،
+              <span class="frac"><span class="num">٦</span><span class="den">٣</span></span> ،
+              <span class="frac"><span class="num">١٢</span><span class="den">٤</span></span>
+              ؟ فَسِّرْ إجابتَكَ.
+            </span>
+          </div>
+          <div style="margin-top: 14px;">
+            <button type="button" class="btn-action btn-warning" onclick="app.toggleReveal('write-ans')">🔍 قارن النماذج واكتشف وجه الشبه</button>
+          </div>
+          <div id="write-ans" class="reveal-box">
+            <p style="margin: 0 0 14px; font-weight: 700; line-height: 1.8;">
+              جميعُها كسورٌ غيرُ فعليةٍ بسطُ كلٍّ منها أكبرُ من مقامِهِ أو يساويهِ، وعند تمثيلِها بالنماذجِ تُمثِّلُ <strong>أعدادًا صحيحةً</strong> (١، ٢، ٣) دون باقٍ:
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;">
+              <div style="text-align: center; background: #f8fafc; padding: 12px; border-radius: 14px;">
+                <div style="font-weight: 900; margin-bottom: 6px;">
+                  <span class="frac"><span class="num">٢</span><span class="den">٢</span></span> = ١
+                </div>
+                <div class="fraction-rect" style="width: 110px; height: 40px;">
+                  <div class="fraction-part filled-yellow"></div>
+                  <div class="fraction-part filled-yellow"></div>
+                </div>
+              </div>
+              <div style="text-align: center; background: #f8fafc; padding: 12px; border-radius: 14px;">
+                <div style="font-weight: 900; margin-bottom: 6px;">
+                  <span class="frac"><span class="num">٦</span><span class="den">٣</span></span> = ٢
+                </div>
+                <div class="rects-row" style="gap: 8px;">
+                  <div class="fraction-rect" style="width: 86px; height: 40px;">
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                  </div>
+                  <div class="fraction-rect" style="width: 86px; height: 40px;">
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align: center; background: #f8fafc; padding: 12px; border-radius: 14px;">
+                <div style="font-weight: 900; margin-bottom: 6px;">
+                  <span class="frac"><span class="num">١٢</span><span class="den">٤</span></span> = ٣
+                </div>
+                <div class="rects-row" style="gap: 8px;">
+                  <div class="fraction-rect" style="width: 78px; height: 40px;">
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                  </div>
+                  <div class="fraction-rect" style="width: 78px; height: 40px;">
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                  </div>
+                  <div class="fraction-rect" style="width: 78px; height: 40px;">
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                    <div class="fraction-part filled-yellow"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- تذييل الصفحة باسم المدرسة والمعلم -->
+  <footer class="school-footer">
+    مدارس دار الصفوة الأهلية • إعداد وتصميم: أ. مصطفى محمد
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * هيكلة برمجية بأسلوب TypeScript الصارم (Classes, Interfaces & Strict Types)
+     * مصممة للعمل مباشرة في المتصفح داخل ملف HTML واحد.
+     * =========================================================================
+     */
+
+    /* @typedef {'intro' | 'act1' | 'act2' | 'practice' | 'think'} TabId */
+    /* @typedef {'mixedToImproper' | 'improperToMixed'} QuestionMode */
+
+    /* @interface FractionQuestionState
+     * {
+     *   id: number;
+     *   mode: QuestionMode;
+     *   whole?: number;
+     *   num: number;
+     *   den: number;
+     *   targetWhole?: number;
+     *   targetNum: number;
+     *   targetDen: number;
+     *   totalShadedRequired: number;
+     *   rects: number;
+     *   partsPerRect: number;
+     *   shadedSet: Set<string>;
+     *   solved: boolean;
+     * }
+     */
+
+    class SoundSynthesizer {
+      constructor() {
+        /** @type {AudioContext | null} */
+        this.ctx = null;
+        /** @type {boolean} */
+        this.muted = false;
+      }
+
+      /** @returns {boolean} */
+      isMuted() {
+        return this.muted;
+      }
+
+      /** @returns {boolean} */
+      toggleMute() {
+        this.muted = !this.muted;
+        if (!this.muted) {
+          this.playPop(540);
+        }
+        return this.muted;
+      }
+
+      /** @returns {void} */
+      ensureContext() {
+        if (this.muted) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (_err) {
+          // تجاهل أخطاء بيئة الصوت في المتصفحات المقيدة
+        }
+      }
+
+      /** @param {number} freq */
+      playPop(freq = 520) {
+        this.ensureContext();
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.32, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } catch (_err) {
+          // تجاهل الأخطاء الصوتية العابرة
+        }
+      }
+
+      /** @returns {void} */
+      playSlice() {
+        this.ensureContext();
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.18);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } catch (_err) {
+          // تجاهل الأخطاء الصوتية العابرة
+        }
+      }
+
+      /** @returns {void} */
+      playSuccess() {
+        this.ensureContext();
+        if (this.muted || !this.ctx) return;
+        try {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const now = this.ctx.currentTime;
+          notes.forEach((freq, idx) => {
+            if (!this.ctx) return;
+            const start = now + idx * 0.08;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.16, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.28);
+          });
+        } catch (_err) {
+          // تجاهل الأخطاء الصوتية العابرة
+        }
+      }
+
+      /** @returns {void} */
+      playError() {
+        this.ensureContext();
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(145, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } catch (_err) {
+          // تجاهل الأخطاء الصوتية العابرة
+        }
+      }
+    }
+
+    class FractionLessonController {
+      constructor() {
+        /** @type {SoundSynthesizer} */
+        this.sound = new SoundSynthesizer();
+        /** @type {number} */
+        this.score = 0;
+
+        /** @type {Array<Object>} */
+        this.questions = [
+          // المجموعة الأولى: حول العدد الكسري إلى كسر غير فعلي (صفحة ١٨٧)
+          { id: 3, mode: 'mixedToImproper', whole: 1, num: 1, den: 2, targetNum: 3, targetDen: 2, totalShadedRequired: 3, rects: 2, partsPerRect: 2, shadedSet: new Set(), solved: false },
+          { id: 4, mode: 'mixedToImproper', whole: 1, num: 3, den: 4, targetNum: 7, targetDen: 4, totalShadedRequired: 7, rects: 2, partsPerRect: 4, shadedSet: new Set(), solved: false },
+          { id: 5, mode: 'mixedToImproper', whole: 2, num: 1, den: 5, targetNum: 11, targetDen: 5, totalShadedRequired: 11, rects: 3, partsPerRect: 5, shadedSet: new Set(), solved: false },
+          { id: 6, mode: 'mixedToImproper', whole: 1, num: 5, den: 8, targetNum: 13, targetDen: 8, totalShadedRequired: 13, rects: 2, partsPerRect: 8, shadedSet: new Set(), solved: false },
+
+          // المجموعة الثانية: حول الكسر غير الفعلي إلى عدد كسري (صفحة ١٨٧)
+          { id: 7, mode: 'improperToMixed', num: 5, den: 3, targetWhole: 1, targetNum: 2, targetDen: 3, totalShadedRequired: 5, rects: 2, partsPerRect: 3, shadedSet: new Set(), solved: false },
+          { id: 8, mode: 'improperToMixed', num: 7, den: 2, targetWhole: 3, targetNum: 1, targetDen: 2, totalShadedRequired: 7, rects: 4, partsPerRect: 2, shadedSet: new Set(), solved: false },
+          { id: 9, mode: 'improperToMixed', num: 9, den: 4, targetWhole: 2, targetNum: 1, targetDen: 4, totalShadedRequired: 9, rects: 3, partsPerRect: 4, shadedSet: new Set(), solved: false },
+          { id: 10, mode: 'improperToMixed', num: 10, den: 6, targetWhole: 1, targetNum: 4, targetDen: 6, totalShadedRequired: 10, rects: 2, partsPerRect: 6, shadedSet: new Set(), solved: false }
+        ];
+
+        this.init();
+      }
+
+      /** @returns {void} */
+      init() {
+        this.setAct1Step(1, false);
+        this.setAct2Step(1, false);
+        this.renderPracticeQuestions();
+        this.updateSoundButtonUI();
+      }
+
+      /** @returns {void} */
+      toggleMute() {
+        this.sound.toggleMute();
+        this.updateSoundButtonUI();
+      }
+
+      /** @returns {void} */
+      updateSoundButtonUI() {
+        const btn = document.getElementById('soundToggleBtn');
+        const icon = document.getElementById('soundIcon');
+        const label = document.getElementById('soundLabel');
+        if (!btn || !icon || !label) return;
+
+        if (this.sound.isMuted()) {
+          btn.classList.add('muted');
+          icon.textContent = '🔇';
+          label.textContent = 'الصوت مكتوم';
+        } else {
+          btn.classList.remove('muted');
+          icon.textContent = '🔊';
+          label.textContent = 'الصوت مفعل';
+        }
+      }
+
+      /**
+       * @param {string} tabId
+       * @param {HTMLElement | null} [btnEl]
+       */
+      switchTab(tabId, btnEl) {
+        this.sound.playPop(480);
+        document.querySelectorAll('.section-panel').forEach((panel) => {
+          panel.classList.remove('active');
+        });
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.classList.remove('active');
+          if (btn.getAttribute('data-tab') === tabId) {
+            btn.classList.add('active');
+          }
+        });
+        if (btnEl) {
+          btnEl.classList.add('active');
+        }
+        const target = document.getElementById(`tab-${tabId}`);
+        if (target) {
+          target.classList.add('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /** @param {number} points */
+      addScore(points) {
+        this.score += points;
+        const scoreEl = document.getElementById('scoreDisplay');
+        const pillEl = document.getElementById('scorePill');
+        if (scoreEl) {
+          scoreEl.textContent = String(this.score);
+        }
+        if (pillEl) {
+          pillEl.style.transform = 'scale(1.18)';
+          setTimeout(() => {
+            pillEl.style.transform = 'scale(1)';
+          }, 260);
+        }
+      }
+
+      /** @param {HTMLElement | null} stage */
+      triggerSliceAnimation(stage) {
+        if (!stage) return;
+        this.sound.playSlice();
+        const beam = document.createElement('div');
+        beam.className = 'slice-laser';
+        stage.appendChild(beam);
+        setTimeout(() => {
+          beam.remove();
+        }, 800);
+      }
+
+      /**
+       * @param {number} step
+       * @param {boolean} [withSound]
+       */
+      setAct1Step(step, withSound = true) {
+        if (withSound) {
+          this.sound.playPop(560);
+        }
+        [1, 2, 3].forEach((s) => {
+          const card = document.getElementById(`a1-s${s}`);
+          if (!card) return;
+          card.classList.toggle('active-step', s <= step);
+          card.classList.toggle('current-step', s === step);
+        });
+
+        const stage = document.getElementById('act1-stage');
+        if (!stage) return;
+
+        if (step === 1) {
+          stage.innerHTML = `
+            <div style="font-weight: 900; font-size: 1.1rem;">٢</div>
+            <div class="rects-row">
+              <div class="fraction-rect"><div class="fraction-part filled-yellow"></div></div>
+              <div class="fraction-rect"><div class="fraction-part filled-yellow"></div></div>
+            </div>
+          `;
+        } else if (step === 2) {
+          stage.innerHTML = `
+            <div class="rects-row" style="align-items: flex-end;">
+              <div style="text-align:center;">
+                <div class="frac" style="margin-bottom:4px;"><span class="num">١</span><span class="den">٣</span></div>
+                <div class="fraction-rect">
+                  <div class="fraction-part"></div>
+                  <div class="fraction-part"></div>
+                  <div class="fraction-part filled-yellow"></div>
+                </div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-weight: 900; margin-bottom:4px;">٢</div>
+                <div class="rects-row" style="gap:10px;">
+                  <div class="fraction-rect"><div class="fraction-part filled-yellow"></div></div>
+                  <div class="fraction-rect"><div class="fraction-part filled-yellow"></div></div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (step === 3) {
+          stage.innerHTML = `
+            <div class="rects-row">
+              <div class="fraction-rect">
+                <div class="fraction-part"></div>
+                <div class="fraction-part"></div>
+                <div class="fraction-part filled-yellow"></div>
+              </div>
+              <div class="fraction-rect">
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+              </div>
+              <div class="fraction-rect">
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+              </div>
+            </div>
+            <div style="font-weight: 900; color: #0f766e; font-size: 1.12rem;">
+              ✨ عدَّ الأجزاء الصفراء: ٧ أثلاثٍ، لذلك
+              <span class="mixed-num"><span class="whole">٢</span><span class="frac"><span class="num">١</span><span class="den">٣</span></span></span> =
+              <span class="frac"><span class="num">٧</span><span class="den">٣</span></span>
+            </div>
+          `;
+          if (withSound) {
+            this.triggerSliceAnimation(stage);
+          }
+        }
+      }
+
+      /**
+       * @param {number} step
+       * @param {boolean} [withSound]
+       */
+      setAct2Step(step, withSound = true) {
+        if (withSound) {
+          this.sound.playPop(560);
+        }
+        [1, 2, 3].forEach((s) => {
+          const card = document.getElementById(`a2-s${s}`);
+          if (!card) return;
+          card.classList.toggle('active-step', s <= step);
+          card.classList.toggle('current-step', s === step);
+        });
+
+        const stage = document.getElementById('act2-stage');
+        if (!stage) return;
+
+        if (step === 1) {
+          stage.innerHTML = `
+            <div style="font-weight: 800;">٧ أجزاء</div>
+            <div class="rects-row">
+              <div class="fraction-rect">
+                <div class="fraction-part"></div><div class="fraction-part"></div><div class="fraction-part"></div><div class="fraction-part"></div>
+              </div>
+              <div class="fraction-rect">
+                <div class="fraction-part"></div><div class="fraction-part"></div><div class="fraction-part"></div><div class="fraction-part"></div>
+              </div>
+            </div>
+          `;
+          if (withSound) {
+            this.triggerSliceAnimation(stage);
+          }
+        } else {
+          stage.innerHTML = `
+            <div class="frac" style="font-size: 1.1rem;"><span class="num">٧</span><span class="den">٤</span></div>
+            <div class="rects-row">
+              <div class="fraction-rect">
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+              </div>
+              <div class="fraction-rect">
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part filled-yellow"></div>
+                <div class="fraction-part"></div>
+              </div>
+            </div>
+            ${step === 3 ? `
+              <div style="font-weight: 900; color: #0f766e; font-size: 1.1rem;">
+                ✨ لديكَ الآنَ واحدٌ صحيحٌ وثلاثةُ أرباعٍ. إذَنْ
+                <span class="frac"><span class="num">٧</span><span class="den">٤</span></span> =
+                <span class="mixed-num"><span class="whole">١</span><span class="frac"><span class="num">٣</span><span class="den">٤</span></span></span>
+              </div>
+            ` : ''}
+          `;
+        }
+      }
+
+      /** @returns {void} */
+      renderPracticeQuestions() {
+        const g1 = document.getElementById('group1-questions');
+        const g2 = document.getElementById('group2-questions');
+        if (!g1 || !g2) return;
+        g1.innerHTML = '';
+        g2.innerHTML = '';
+
+        this.questions.forEach((q) => {
+          const promptMath = q.mode === 'mixedToImproper'
+            ? `<span class="mixed-num" style="font-size:1.3rem;"><span class="whole">${q.whole}</span><span class="frac"><span class="num">${q.num}</span><span class="den">${q.den}</span></span></span>`
+            : `<span class="frac" style="font-size:1.3rem;"><span class="num">${q.num}</span><span class="den">${q.den}</span></span>`;
+
+          const inputHTML = q.mode === 'mixedToImproper'
+            ? `
+              <div class="frac-input-group">
+                <div class="frac-stack">
+                  <input type="number" inputmode="numeric" id="in-num-${q.id}" class="math-input" placeholder="؟" aria-label="البسط" />
+                  <div class="frac-line"></div>
+                  <input type="number" inputmode="numeric" id="in-den-${q.id}" class="math-input" placeholder="؟" aria-label="المقام" />
+                </div>
+              </div>
+            `
+            : `
+              <div class="frac-input-group">
+                <input type="number" inputmode="numeric" id="in-whole-${q.id}" class="math-input" placeholder="؟" aria-label="العدد الصحيح" />
+                <div class="frac-stack">
+                  <input type="number" inputmode="numeric" id="in-num-${q.id}" class="math-input" placeholder="؟" aria-label="البسط" />
+                  <div class="frac-line"></div>
+                  <input type="number" inputmode="numeric" id="in-den-${q.id}" class="math-input" placeholder="؟" aria-label="المقام" />
+                </div>
+              </div>
+            `;
+
+          const cardHTML = `
+            <div class="question-box" id="q-box-${q.id}">
+              <div class="q-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="q-num-circle">${q.id}</span>
+                  <span>المطلوب تمثيل وتحويل: ${promptMath}</span>
+                </div>
+                <span id="shaded-counter-${q.id}" style="font-weight:800; color:#0284c7; background:#e0f2fe; padding:4px 12px; border-radius:99px; font-size:0.88rem;">
+                  الأجزاء المظللة: 0
+                </span>
+              </div>
+
+              <div class="controls-bar">
+                <button type="button" class="mini-btn" onclick="app.changeRects(${q.id}, 1)">➕ أضف مستطيل</button>
+                <button type="button" class="mini-btn" onclick="app.changeRects(${q.id}, -1)">➖ احذف مستطيل</button>
+                <button type="button" class="mini-btn" onclick="app.clearShading(${q.id})">🔄 مسح التظليل</button>
+              </div>
+
+              <div class="model-stage" style="min-height: 95px; padding: 12px;" id="q-stage-${q.id}"></div>
+
+              <div class="answer-inputs">
+                <span style="font-weight:800;">اكتب الإجابة:</span>
+                ${inputHTML}
+                <button type="button" class="btn-action" onclick="app.checkAnswer(${q.id})">تحقّق ✓</button>
+              </div>
+              <div class="feedback-msg" id="fb-${q.id}"></div>
+            </div>
+          `;
+
+          if (q.mode === 'mixedToImproper') {
+            g1.insertAdjacentHTML('beforeend', cardHTML);
+          } else {
+            g2.insertAdjacentHTML('beforeend', cardHTML);
+          }
+
+          this.renderQuestionModel(q.id);
+        });
+      }
+
+      /** @param {number} qId */
+      renderQuestionModel(qId) {
+        const q = this.questions.find((item) => item.id === qId);
+        const stage = document.getElementById(`q-stage-${qId}`);
+        if (!q || !stage) return;
+
+        let html = '<div class="rects-row">';
+        for (let r = 0; r < q.rects; r++) {
+          html += '<div class="fraction-rect">';
+          for (let p = 0; p < q.partsPerRect; p++) {
+            const key = `${r}-${p}`;
+            const isFilled = q.shadedSet.has(key);
+            html += `<div class="fraction-part ${isFilled ? 'filled-yellow' : ''}" onclick="app.togglePart(${qId}, '${key}')"></div>`;
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+        stage.innerHTML = html;
+
+        const counter = document.getElementById(`shaded-counter-${qId}`);
+        if (counter) {
+          counter.textContent = `الأجزاء المظللة: ${q.shadedSet.size}`;
+        }
+      }
+
+      /**
+       * @param {number} qId
+       * @param {string} key
+       */
+      togglePart(qId, key) {
+        const q = this.questions.find((item) => item.id === qId);
+        if (!q) return;
+        if (q.shadedSet.has(key)) {
+          q.shadedSet.delete(key);
+          this.sound.playPop(400);
+        } else {
+          q.shadedSet.add(key);
+          this.sound.playPop(640);
+        }
+        this.renderQuestionModel(qId);
+      }
+
+      /**
+       * @param {number} qId
+       * @param {number} delta
+       */
+      changeRects(qId, delta) {
+        const q = this.questions.find((item) => item.id === qId);
+        if (!q) return;
+        const next = q.rects + delta;
+        if (next >= 1 && next <= 5) {
+          q.rects = next;
+          Array.from(q.shadedSet).forEach((k) => {
+            const rIdx = Number(k.split('-')[0]);
+            if (rIdx >= q.rects) {
+              q.shadedSet.delete(k);
+            }
+          });
+          this.sound.playPop(500);
+          this.renderQuestionModel(qId);
+        }
+      }
+
+      /** @param {number} qId */
+      clearShading(qId) {
+        const q = this.questions.find((item) => item.id === qId);
+        if (!q) return;
+        q.shadedSet.clear();
+        this.sound.playPop(360);
+        this.renderQuestionModel(qId);
+      }
+
+      /** @param {number} qId */
+      checkAnswer(qId) {
+        const q = this.questions.find((item) => item.id === qId);
+        const fb = document.getElementById(`fb-${qId}`);
+        const numInput = document.getElementById(`in-num-${qId}`);
+        const denInput = document.getElementById(`in-den-${qId}`);
+        if (!q || !fb || !numInput || !denInput) return;
+
+        const numVal = Number(numInput.value);
+        const denVal = Number(denInput.value);
+        const shadedCount = q.shadedSet.size;
+
+        if (shadedCount !== q.totalShadedRequired) {
+          this.sound.playError();
+          fb.className = 'feedback-msg feedback-error';
+          fb.textContent = `انتبه للنموذج: لقد ظلّلتَ ${shadedCount} أجزاء، والمطلوب تظليل ${q.totalShadedRequired} أجزاء!`;
+          return;
+        }
+
+        let mathCorrect = false;
+        if (q.mode === 'mixedToImproper') {
+          mathCorrect = (numVal === q.targetNum && denVal === q.targetDen);
+        } else {
+          const wholeInput = document.getElementById(`in-whole-${qId}`);
+          const wholeVal = wholeInput ? Number(wholeInput.value) : NaN;
+          const leftSide = wholeVal * denVal + numVal;
+          const rightSide = q.num;
+          mathCorrect = (
+            wholeVal === q.targetWhole &&
+            denVal > 0 &&
+            numVal >= 0 &&
+            leftSide * q.den === rightSide * denVal
+          );
+        }
+
+        if (mathCorrect) {
+          this.sound.playSuccess();
+          fb.className = 'feedback-msg feedback-success';
+          fb.textContent = '🌟 أحسنت يا بطل! تمثيلك للنموذج وإجابتك صحيحان ١٠٠٪!';
+          const box = document.getElementById(`q-box-${qId}`);
+          if (box) {
+            box.classList.add('solved');
+          }
+
+          if (!q.solved) {
+            q.solved = true;
+            this.addScore(10);
+            if (typeof confetti === 'function') {
+              try {
+                confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 } });
+              } catch (_err) {
+                // تجاهل أخطاء الرسوم الاحتفالية إن وجدت
+              }
+            }
+            this.checkAllSolved();
+          }
+        } else {
+          this.sound.playError();
+          fb.className = 'feedback-msg feedback-error';
+          fb.textContent = 'النموذج مظلّل بشكل رائع! راجع كتابة الكسر في المربعات وحاول مرة أخرى.';
+        }
+      }
+
+      /** @returns {void} */
+      checkAllSolved() {
+        const allDone = this.questions.every((item) => item.solved);
+        if (!allDone) return;
+
+        const banner = document.getElementById('certificateBanner');
+        const certScore = document.getElementById('certScore');
+        if (certScore) {
+          certScore.textContent = String(this.score);
+        }
+        if (banner) {
+          banner.classList.add('unlocked');
+          banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      /** @returns {void} */
+      printCertificate() {
+        const nameInput = document.getElementById('studentNameInput');
+        const printedName = document.getElementById('certPrintedName');
+        const studentName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'بطل الرياضيات';
+        if (printedName) {
+          printedName.innerHTML = `تُمنح هذه الشهادة للطالب / الطالبة: <span style="color:#b45309; text-decoration:underline;">${studentName}</span><br /><span style="font-size:0.95rem; color:#1e293b;">إشراف المعلم: أ. مصطفى محمد • مدارس دار الصفوة الأهلية</span>`;
+        }
+        window.print();
+      }
+
+      /** @param {string} elementId */
+      toggleReveal(elementId) {
+        this.sound.playPop(580);
+        const el = document.getElementById(elementId);
+        if (el) {
+          el.classList.toggle('shown');
+        }
+      }
+    }
+
+    // تشغيل التطبيق التفاعلي للدرس
+    const app = new FractionLessonController();
+  </script>
+</body>
+</html>
+```
